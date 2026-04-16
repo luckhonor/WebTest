@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文案核对报告 - relationship_style_test</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.pass { border-left: 4px solid #28a745; }
+        .stat-card.fail { border-left: 4px solid #dc3545; }
+        .stat-card.missing { border-left: 4px solid #ffc107; }
+        .stat-card.rate { border-left: 4px solid #17a2b8; }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .page-screenshot-section {
+            padding: 30px;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .screenshot-container {
+            text-align: center;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .screenshot-container img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .results-section {
+            padding: 30px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .result-card.pass { border-left-color: #28a745; background: #f0fff4; }
+        .result-card.fail { border-left-color: #dc3545; background: #fff5f5; }
+        .result-card.missing { border-left-color: #ffc107; background: #fffaf0; }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .field-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-pass { background: #28a745; color: white; }
+        .status-fail { background: #dc3545; color: white; }
+        .status-missing { background: #ffc107; color: #333; }
+
+        .similarity-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .similarity-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .similarity-fill.high { background: #28a745; }
+        .similarity-fill.medium { background: #ffc107; }
+        .similarity-fill.low { background: #dc3545; }
+
+        .text-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .text-box {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .text-box.expected { border: 2px solid #17a2b8; }
+        .text-box.actual { border: 2px solid #6c757d; }
+
+        .text-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .text-content {
+            font-size: 1em;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .text-content.arabic {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .field-screenshot {
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .field-screenshot img {
+            max-width: 100%;
+            display: block;
+        }
+
+        .validation-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .validation-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .validation-table th {
+            background: #343a40;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .validation-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .validation-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .icon-check { color: #28a745; font-size: 1.2em; }
+        .icon-cross { color: #dc3545; font-size: 1.2em; }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            background: #f8f9fa;
+        }
+
+        .download-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .download-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .text-compare {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>文案核对报告</h1>
+            <div class="meta">
+                <p>页面: https://test2.qmovies.tv/relationship_style_test/?activityId=695b34dc91350b4d6262ab67&uid=682442329846d23a46fbc084&token=b997fe517d7a43f6aaa94660442a7dbe</p>
+                <p>语言: 阿拉伯语</p>
+                <p>时间: 2026-04-17 01:03:10</p>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-card pass">
+                <div class="stat-number">5</div>
+                <div class="stat-label">通过</div>
+            </div>
+            <div class="stat-card fail">
+                <div class="stat-number">0</div>
+                <div class="stat-label">失败</div>
+            </div>
+            <div class="stat-card missing">
+                <div class="stat-number">0</div>
+                <div class="stat-label">缺失</div>
+            </div>
+            <div class="stat-card rate">
+                <div class="stat-number">100.0%</div>
+                <div class="stat-label">通过率</div>
+            </div>
+        </div>
+
+        <div class="page-screenshot-section">
+            <h2 class="section-title">页面整体截图</h2>
+            <div class="screenshot-container">
+                <img src="page_screenshot.png" alt="页面截图">
+            </div>
+        </div>
+
+        <div class="results-section">
+            <h2 class="section-title">文案差异详情</h2>
+
+            <div class="result-card pass">
+                <div class="result-header">
+                    <span class="field-name">关键词标题 (keyword-title)</span>
+                    <span class="status-badge status-pass">PASS</span>
+                </div>
+
+                <div class="similarity-bar">
+                    <div class="similarity-fill high" style="width: 100%"></div>
+                </div>
+                <div style="text-align: right; color: #666; font-size: 0.9em;">相似度: 100.0%</div>
+
+                <div class="text-compare">
+                    <div class="text-box expected">
+                        <div class="text-label">期望文案</div>
+                        <div class="text-content arabic">الكلمات المفتاحية: الفضول، الإلهام، ورغبة مستمرة في اكتشاف كل جديد</div>
+                    </div>
+                    <div class="text-box actual">
+                        <div class="text-label">实际文案</div>
+                        <div class="text-content arabic">الكلمات المفتاحية: الفضول، الإلهام، ورغبة مستمرة في اكتشاف كل جديد</div>
+                    </div>
+                </div>
+
+                
+            <div class="field-screenshot">
+                <div class="text-label">文案区域截图</div>
+                <img src="screenshots/keyword-title.png" alt="关键词标题">
+            </div>
+
+
+                <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; font-size: 0.85em; color: #666;">
+                    <strong>差异详情:</strong> 完全一致
+                </div>
+            </div>
+
+            <div class="result-card pass">
+                <div class="result-header">
+                    <span class="field-name">天性描述 (nature-description)</span>
+                    <span class="status-badge status-pass">PASS</span>
+                </div>
+
+                <div class="similarity-bar">
+                    <div class="similarity-fill high" style="width: 100%"></div>
+                </div>
+                <div style="text-align: right; color: #666; font-size: 0.9em;">相似度: 100.0%</div>
+
+                <div class="text-compare">
+                    <div class="text-box expected">
+                        <div class="text-label">期望文案</div>
+                        <div class="text-content arabic">تنجذب بطبيعتك إلى المجهول، وتنظر دائمًا إلى العالم بعيون متجددة</div>
+                    </div>
+                    <div class="text-box actual">
+                        <div class="text-label">实际文案</div>
+                        <div class="text-content arabic">تنجذب بطبيعتك إلى المجهول، وتنظر دائمًا إلى العالم بعيون متجددة</div>
+                    </div>
+                </div>
+
+                
+            <div class="field-screenshot">
+                <div class="text-label">文案区域截图</div>
+                <img src="screenshots/nature-description.png" alt="天性描述">
+            </div>
+
+
+                <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; font-size: 0.85em; color: #666;">
+                    <strong>差异详情:</strong> 完全一致
+                </div>
+            </div>
+
+            <div class="result-card pass">
+                <div class="result-header">
+                    <span class="field-name">生活细节描述 (life-details)</span>
+                    <span class="status-badge status-pass">PASS</span>
+                </div>
+
+                <div class="similarity-bar">
+                    <div class="similarity-fill high" style="width: 100%"></div>
+                </div>
+                <div style="text-align: right; color: #666; font-size: 0.9em;">相似度: 100.0%</div>
+
+                <div class="text-compare">
+                    <div class="text-box expected">
+                        <div class="text-label">期望文案</div>
+                        <div class="text-content arabic">تجد الدهشة في تفاصيل الحياة اليومية، وغالبًا ما تصنع مفاجآت جميلة لمن حولك</div>
+                    </div>
+                    <div class="text-box actual">
+                        <div class="text-label">实际文案</div>
+                        <div class="text-content arabic">تجد الدهشة في تفاصيل الحياة اليومية، وغالبًا ما تصنع مفاجآت جميلة لمن حولك</div>
+                    </div>
+                </div>
+
+                
+            <div class="field-screenshot">
+                <div class="text-label">文案区域截图</div>
+                <img src="screenshots/life-details.png" alt="生活细节描述">
+            </div>
+
+
+                <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; font-size: 0.85em; color: #666;">
+                    <strong>差异详情:</strong> 完全一致
+                </div>
+            </div>
+
+            <div class="result-card pass">
+                <div class="result-header">
+                    <span class="field-name">强项描述 (strength-points)</span>
+                    <span class="status-badge status-pass">PASS</span>
+                </div>
+
+                <div class="similarity-bar">
+                    <div class="similarity-fill high" style="width: 100%"></div>
+                </div>
+                <div style="text-align: right; color: #666; font-size: 0.9em;">相似度: 100.0%</div>
+
+                <div class="text-compare">
+                    <div class="text-box expected">
+                        <div class="text-label">期望文案</div>
+                        <div class="text-content arabic">نقاط القوة: إبداع عالٍ، وقدرة ممتازة على التكيف مع المتغيرات</div>
+                    </div>
+                    <div class="text-box actual">
+                        <div class="text-label">实际文案</div>
+                        <div class="text-content arabic">نقاط القوة: إبداع عالٍ، وقدرة ممتازة على التكيف مع المتغيرات</div>
+                    </div>
+                </div>
+
+                
+            <div class="field-screenshot">
+                <div class="text-label">文案区域截图</div>
+                <img src="screenshots/strength-points.png" alt="强项描述">
+            </div>
+
+
+                <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; font-size: 0.85em; color: #666;">
+                    <strong>差异详情:</strong> 完全一致
+                </div>
+            </div>
+
+            <div class="result-card pass">
+                <div class="result-header">
+                    <span class="field-name">个人标签 (personal-tags)</span>
+                    <span class="status-badge status-pass">PASS</span>
+                </div>
+
+                <div class="similarity-bar">
+                    <div class="similarity-fill high" style="width: 100%"></div>
+                </div>
+                <div style="text-align: right; color: #666; font-size: 0.9em;">相似度: 100.0%</div>
+
+                <div class="text-compare">
+                    <div class="text-box expected">
+                        <div class="text-label">期望文案</div>
+                        <div class="text-content arabic">الوسوم الشخصية: #حب_الاستكشاف #يعشق_الجِدّة #مدفوع_بالإلهام</div>
+                    </div>
+                    <div class="text-box actual">
+                        <div class="text-label">实际文案</div>
+                        <div class="text-content arabic">الوسوم الشخصية: #حب_الاستكشاف #يعشق_الجِدّة #مدفوع_بالإلهام</div>
+                    </div>
+                </div>
+
+                
+            <div class="field-screenshot">
+                <div class="text-label">文案区域截图</div>
+                <img src="screenshots/personal-tags.png" alt="个人标签">
+            </div>
+
+
+                <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; font-size: 0.85em; color: #666;">
+                    <strong>差异详情:</strong> 完全一致
+                </div>
+            </div>
+
+        </div>
+
+        <div class="validation-section">
+            <h2 class="section-title">阿语特殊校验</h2>
+            <table class="validation-table">
+                <thead>
+                    <tr>
+                        <th>字段名称</th>
+                        <th>方向</th>
+                        <th>RTL正确</th>
+                        <th>连字符</th>
+                        <th>问题</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td>关键词标题</td>
+                        <td>RTL</td>
+                        <td>OK</td>
+                        <td>OK</td>
+                        <td>无</td>
+                    </tr>
+
+                    <tr>
+                        <td>天性描述</td>
+                        <td>RTL</td>
+                        <td>OK</td>
+                        <td>OK</td>
+                        <td>无</td>
+                    </tr>
+
+                    <tr>
+                        <td>生活细节描述</td>
+                        <td>RTL</td>
+                        <td>OK</td>
+                        <td>OK</td>
+                        <td>无</td>
+                    </tr>
+
+                    <tr>
+                        <td>强项描述</td>
+                        <td>RTL</td>
+                        <td>OK</td>
+                        <td>OK</td>
+                        <td>无</td>
+                    </tr>
+
+                    <tr>
+                        <td>个人标签</td>
+                        <td>RTL</td>
+                        <td>OK</td>
+                        <td>OK</td>
+                        <td>无</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="download-links">
+            <a href="report.md" class="download-btn">下载 Markdown</a>
+            <a href="report.xlsx" class="download-btn">下载 Excel</a>
+            <a href="page_screenshot.png" class="download-btn">下载截图</a>
+        </div>
+
+        <div class="footer">
+            <p>文案核对工具 v1.0 | Claude Code 自动化测试</p>
+            <p>报告生成时间: 2026-04-17 01:03:10</p>
+        </div>
+    </div>
+</body>
+</html>

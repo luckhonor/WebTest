@@ -1,0 +1,33 @@
+# 文案核对功能 - 依赖清单
+# Core Framework
+playwright>=1.40.0
+pytest>=7.4.0
+pytest-playwright>=0.4.0
+
+# Google Sheets Integration
+gspread>=5.12.0
+google-auth>=2.23.0
+google-auth-oauthlib>=1.0.0
+google-auth-httplib2>=0.1.0
+
+# Text Comparison
+fuzzywuzzy>=0.18.0
+python-Levenshtein>=0.21.0
+
+# Arabic RTL Support
+python-bidi>=0.4.2
+
+# Data Processing & Reporting
+pandas>=2.0.0
+openpyxl>=3.1.0
+pyyaml>=6.0
+
+# OCR Backup (Optional - uncomment if needed)
+# paddleocr>=2.7.0
+# paddlepaddle>=2.5.0
+# Pillow>=10.0.0
+
+# Development
+black>=23.0.0
+isort>=5.12.0
+mypy>=1.5.0

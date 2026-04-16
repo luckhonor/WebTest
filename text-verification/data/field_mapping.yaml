@@ -1,0 +1,38 @@
+# 字段映射规则配置 - 基于实际H5活动页面
+
+# 页面语言（页面实际显示为阿语）
+languages:
+  - ar  # 阿拉伯语
+
+# 字段定义 - 根据实际页面结构
+fields:
+  # 性格测试结果描述
+  - id: "keyword-title"
+    name: "关键词标题"
+    selector: "p:nth-of-type(1)"
+    type: "text"
+    required: true
+
+  - id: "nature-description"
+    name: "天性描述"
+    selector: "p:nth-of-type(2)"
+    type: "text"
+    required: true
+
+  - id: "life-details"
+    name: "生活细节描述"
+    selector: "p:nth-of-type(3)"
+    type: "text"
+    required: true
+
+  - id: "strength-points"
+    name: "强项描述"
+    selector: "p:nth-of-type(4)"
+    type: "text"
+    required: true
+
+  - id: "personal-tags"
+    name: "个人标签"
+    selector: "p:nth-of-type(5)"
+    type: "text"
+    required: true
